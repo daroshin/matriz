@@ -168,6 +168,28 @@ impl Matriz {
             }
         }
     }
+    fn ordenamiento_linealv1(&mut self, asc: bool) {
+    for f in 0..self.nro_filas {
+        for c in 0..self.nro_columnas {
+            for ff in 0..self.nro_filas {
+                for cc in 0..self.nro_columnas {
+
+                    let condicion = if asc {
+                        self.celdas[ff][cc] > self.celdas[f][c]
+                    } else {
+                        self.celdas[ff][cc] < self.celdas[f][c]
+                    };
+
+                    if condicion {
+                        let temp = self.celdas[ff][cc];
+                        self.celdas[ff][cc] = self.celdas[f][c];
+                        self.celdas[f][c] = temp;
+                    }
+                }
+            }
+        }
+    }
+}
 
     fn busqueda_bin(&self, n: u64) -> (usize, usize) {
         for f in 0..self.nro_filas {
@@ -397,6 +419,67 @@ impl Matriz {
 
         mayor
     }
+    //fn mostrar_central(&self) {
+    //    for f in 0..self.nro_filas{
+    //        for c in 0..self.nro_columnas {
+    //            if f > 0  && f < self.nro_filas -1 && c>0 && c<self.nro_columnas -1 { 
+    //                print!("{:^9}", self.celdas[f][c]);
+    //            }
+    //        }
+    //    }
+    //}
+    fn suma_recorre(&self) -> u64 {
+        let mut suma = 0;
+
+        self.recorre(|_, _, v| {
+            suma += v; //suma el valor de cada celda a la variable suma
+        });
+
+        suma
+    }
+    fn numeros_mayores_a(&self, n: u64) -> Vec<u64> {
+        let mut mayores = Vec::new(); //vector para almacenar los numeros mayores a n
+
+        self.recorre(|_, _, v| {
+            if v > n { //si el valor de la celda es mayor que n, lo agregamos al vector
+                mayores.push(v);
+            }
+        });
+
+        mayores
+    }
+    fn recorre<F>(&self, mut func: F)
+    where
+        F: FnMut(usize, usize, u64),                        //evita bucles ahora solo paso ubicacion y valor
+    {
+        for fila in 0..self.nro_filas {
+            for columna in 0..self.nro_columnas {
+                func(fila, columna, self.celdas[fila][columna]);
+            }
+        }
+    }
+    fn mostrar_sinborde(&self) -> Matriz{
+        if self.nro_filas < 3 || self.nro_columnas < 3 { //si la matriz es demasiado pequeña para eliminar el borde, devolvemos una matriz vacia
+            return Matriz::new(0, 0);
+        }
+        let mut nueva= Matriz::new(self.nro_filas - 2, self.nro_columnas - 2);
+        for f in 1..self.nro_filas - 1 {
+            for c in 1..self.nro_columnas - 1 {
+                nueva.set_celda(f-1, c-1, self.celdas[f][c]);
+            }
+        }
+        nueva
+    }
+    fn mostrar_sinbordeconrecorrer(&self) -> Matriz {
+        let mut nueva = Matriz::new(self.nro_filas - 2, self.nro_columnas - 2);//-1 + -1por cadafila y/o columna quitada
+
+        self.recorre(|f, c, v| {
+            if f > 0 && f < self.nro_filas - 1 && c > 0 && c < self.nro_columnas - 1 { //0 fila inicial, -1 fila final, 0 columna inicial, -1 columna final
+                nueva.set_celda(f - 1, c - 1, v);           //f y c deben concidir con la ubicacion inicial en este caso es 0 pero quiero eliminar borde asi que es -1
+            }
+        });
+        nueva
+    }
 
     fn mostrar(&self) {
         println!();
@@ -424,19 +507,22 @@ impl Matriz {
 }
 
 fn main() {
-    let mut m = Matriz::new(3, 3);
+    let mut m = Matriz::new(3, 4);
 
     m.set_celda(0, 0, 1);
-    m.set_celda(0, 1, 2);
+    m.set_celda(0, 1, 5);
     m.set_celda(0, 2, 3);
+    m.set_celda(0, 3, 19);
 
     m.set_celda(1, 0, 4);
-    m.set_celda(1, 1, 5);
+    m.set_celda(1, 1, 53);
     m.set_celda(1, 2, 6);
+    m.set_celda(1, 3, 20);
 
     m.set_celda(2, 0, 7);
     m.set_celda(2, 1, 8);
     m.set_celda(2, 2, 9);
+    m.set_celda(2, 3, 21);
 
     m.mostrar();
 
@@ -448,4 +534,10 @@ fn main() {
     let (f, c) = m.busqueda_bin(8);
     println!("8 encontrado en ({}, {})", f, c);
     println!("Mayor al promedio = {}", m.may_al_promedio_de_la_matriz());
+    println!( "Central = ");
+    println!("numeros mayores a 10 = {:?}", m.numeros_mayores_a(10)); //{:?} es para imprimir un vector
+  //  m.ordenamiento_linealv1(true);//true  o false para orden ascendente o descendente
+//m.mostrar();
+    m.mostrar_sinborde().mostrar();
+    m.mostrar_sinbordeconrecorrer().mostrar();
 }
